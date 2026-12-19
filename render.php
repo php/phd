@@ -61,14 +61,14 @@ if (!file_exists($config->outputDir)) {
 
 // This needs to be moved. Preferably into the PHP package.
 if (!$conf) {
-    // Acronym expansions come from the translatable entity file in the
-    // language checkout (e.g. en/, it/), languages without a
-    // translated copy fall back to the English one.
-    $acronymFilename = dirname($config->xmlRoot) . DIRECTORY_SEPARATOR . $config->language
-                        . DIRECTORY_SEPARATOR . 'entities' . DIRECTORY_SEPARATOR . 'entities.acronyms.ent';
-    if (!is_file($acronymFilename)) {
-        $acronymFilename = dirname($config->xmlRoot) . DIRECTORY_SEPARATOR . 'en'
-                            . DIRECTORY_SEPARATOR . 'entities' . DIRECTORY_SEPARATOR . 'entities.acronyms.ent';
+    // doc-base merges translated and fallback entities in declaration order.
+    $acronymFilename = $config->xmlRoot . '/temp/doctype.dtd';
+    if (isset($commandLineOptions['language']) || !is_file($acronymFilename)) {
+        // Preserve explicit --lang and support older doc-base builds.
+        $acronymFilename = dirname($config->xmlRoot) . '/' . $config->language . '/entities/entities.acronyms.ent';
+        if (!is_file($acronymFilename)) {
+            $acronymFilename = dirname($config->xmlRoot) . '/en/entities/entities.acronyms.ent';
+        }
     }
     $config->init(array(
         "langDir"  => __INSTALLDIR__ . DIRECTORY_SEPARATOR . "phpdotnet" . DIRECTORY_SEPARATOR
