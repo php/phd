@@ -349,7 +349,7 @@ abstract class Format extends ObjectStorage
             $filename = dirname($filename) . DIRECTORY_SEPARATOR . substr(basename($filename), 4);
         }
 
-        $this->autogen[$lang] = parse_ini_file($filename);
+        $this->autogen[$lang] = is_file($filename) ? parse_ini_file($filename) : [];
         return $this->autogen($text, $lang);
     }
 
