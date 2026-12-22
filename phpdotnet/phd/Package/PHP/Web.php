@@ -8,6 +8,9 @@ class Package_PHP_Web extends Package_PHP_XHTML {
     /** $var array<string, array<string, mixed>> */
     protected array $history = [];
 
+    /** Collects the OpenGraph cards of the pages; see cards() */
+    protected ?Package_PHP_Cards $cards = null;
+
     public function __construct(
         Config $config,
         OutputHandler $outputHandler
@@ -35,11 +38,18 @@ class Package_PHP_Web extends Package_PHP_XHTML {
     		$this->buffer .= $data;
 
     		return;
-    	} elseif ($this->flags & Render::CLOSE) {
+    	}
+
+        $this->cards()?->capture($data);
+
+        if ($this->flags & Render::CLOSE) {
             $fp = $this->popFileStream();
             fwrite($fp, $data);
             $this->writeChunk($this->CURRENT_CHUNK, $fp);
             fclose($fp);
+            if ($card = $this->cards()?->close()) {
+                $this->writeCard($card['id'], $card);
+            }
 
             $this->flags ^= Render::CLOSE;
         } elseif ($this->flags & Render::OPEN) {
@@ -72,6 +82,9 @@ class Package_PHP_Web extends Package_PHP_XHTML {
 
         case Render::CHUNK:
             $this->flags = $value;
+            if ($value & Render::OPEN) {
+                $this->cards()?->open($this->CURRENT_CHUNK);
+            }
             break;
 
         case Render::STANDALONE:
@@ -103,6 +116,10 @@ class Package_PHP_Web extends Package_PHP_XHTML {
                 if (!file_exists($this->getOutputDir() . "toc") || is_file($this->getOutputDir() . "toc")) {
                     mkdir($this->getOutputDir() . "toc", 0777, true) or die("Can't create the toc directory");
                 }
+                if (is_dir($this->getOutputDir() . 'cards')) {
+                    $this->removeDir($this->getOutputDir() . 'cards');
+                }
+                mkdir($this->getOutputDir() . 'cards', 0777, true) or die("Can't create the cards directory");
             }
             if ($this->config->css) {
                 $this->fetchStylesheet();
@@ -242,6 +259,108 @@ contributors($setup);
 
     public function footer($id) {
         return '<?php manual_footer($setup); ?>';
+    }
+
+    // OpenGraph cards: for each chunk, writes cards/<id>.json with what
+    // php.net needs to draw the page's preview image.
+
+    /**
+     * Whether this format writes cards. PHP-Web does, but others based
+     * on it (e.g. PHP-Chunked-XHTML) don't.
+     */
+    protected function writesCards(): bool {
+        return $this->getFormatName() === 'PHP-Web';
+    }
+
+    /** The card collector, or null if this format doesn't write cards */
+    protected function cards(): ?Package_PHP_Cards {
+        if (!$this->writesCards()) {
+            return null;
+        }
+        return $this->cards ??= new Package_PHP_Cards($this);
+    }
+
+    /** Write a card to cards/<id>.json (TestPHPWeb prints it instead) */
+    protected function writeCard(string $id, array $card): void {
+        file_put_contents(
+            $this->getOutputDir() . 'cards/' . $id . '.json',
+            json_encode($card, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
+        );
+    }
+
+    public function transformFromMap($open, $tag, $name, $attrs, $props) {
+        $retval = parent::transformFromMap($open, $tag, $name, $attrs, $props);
+        // Paragraphs mapped to plain <p> tags render here; a page's first one can be its card's purpose
+        if ($name === 'para' || $name === 'simpara') {
+            $this->cards()?->paragraph($open, $props);
+        }
+        return $retval;
+    }
+
+    public function format_refpurpose($open, $tag, $attrs, $props) {
+        $retval = parent::format_refpurpose($open, $tag, $attrs, $props);
+        $this->cards()?->refpurpose($open);
+        return $retval;
+    }
+
+    public function format_methodsynopsis($open, $name, $attrs, $props) {
+        $retval = parent::format_methodsynopsis($open, $name, $attrs, $props);
+        $this->cards()?->methodSynopsis($open, $props, $retval);
+        return $retval;
+    }
+
+    public function format_classsynopsis($open, $name, $attrs, $props) {
+        $retval = parent::format_classsynopsis($open, $name, $attrs, $props);
+        $this->cards()?->classSynopsis($open, $props, $retval);
+        return $retval;
+    }
+
+    public function format_enumsynopsis($open, $name, $attrs, $props) {
+        $retval = parent::format_enumsynopsis($open, $name, $attrs, $props);
+        $this->cards()?->classSynopsis($open, $props, $retval);
+        return $retval;
+    }
+
+    public function format_refentry($open, $name, $attrs, $props) {
+        $retval = parent::format_refentry($open, $name, $attrs, $props);
+        if ($open) {
+            $this->cards()?->markRefentry($attrs);
+        }
+        return $retval;
+    }
+
+    public function format_varentry_chunk($open, $name, $attrs, $props) {
+        $retval = parent::format_varentry_chunk($open, $name, $attrs, $props);
+        if ($open) {
+            $this->cards()?->markRefentry($attrs);
+        }
+        return $retval;
+    }
+
+    public function format_class_chunk($open, $name, $attrs, $props) {
+        $retval = parent::format_class_chunk($open, $name, $attrs, $props);
+        if ($open) {
+            $this->cards()?->markClass($attrs);
+        }
+        return $retval;
+    }
+
+    public function format_note($open, $name, $attrs, $props) {
+        $retval = parent::format_note($open, $name, $attrs, $props);
+        $this->cards()?->exclude($open, $props);
+        return $retval;
+    }
+
+    public function format_admonition($open, $name, $attrs, $props) {
+        $retval = parent::format_admonition($open, $name, $attrs, $props);
+        $this->cards()?->exclude($open, $props);
+        return $retval;
+    }
+
+    public function format_example($open, $name, $attrs, $props) {
+        $retval = parent::format_example($open, $name, $attrs, $props);
+        $this->cards()?->exclude($open, $props);
+        return $retval;
     }
 
     protected function writeJsonIndex() {
