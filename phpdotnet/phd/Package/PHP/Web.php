@@ -306,12 +306,6 @@ contributors($setup);
         return $retval;
     }
 
-    public function format_refpurpose($open, $tag, $attrs, $props) {
-        $retval = parent::format_refpurpose($open, $tag, $attrs, $props);
-        $this->cards()?->refpurpose($open);
-        return $retval;
-    }
-
     public function format_methodsynopsis($open, $name, $attrs, $props) {
         $retval = parent::format_methodsynopsis($open, $name, $attrs, $props);
         $this->cards()?->methodSynopsis($open, $props, $retval);

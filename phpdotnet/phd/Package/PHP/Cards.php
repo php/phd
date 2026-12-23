@@ -16,7 +16,7 @@ class Package_PHP_Cards {
      */
     protected array $cards = [];
 
-    /** @var string|null HTML of the paragraph or refpurpose being captured for the current card */
+    /** @var string|null HTML of the paragraph being captured as the current card's purpose */
     protected ?string $purposeHtml = null;
 
     /** @var int Depth of nested para/simpara elements inside the captured paragraph */
@@ -27,9 +27,6 @@ class Package_PHP_Cards {
 
     /** @var int Depth of the notes, warnings, examples, etc. a card's purpose can't come from */
     protected int $excludedDepth = 0;
-
-    /** @var bool Whether to leave the next rendered data out of the captured purpose */
-    protected bool $skipPurposeData = false;
 
     /** @param Format $format The format rendering the pages, for its index */
     public function __construct(
@@ -72,7 +69,9 @@ class Package_PHP_Cards {
             $data['section'] = $this->title($parent, false);
         }
 
-        $data['purpose'] = $card['purpose'] ?? null;
+        $data['purpose'] = $card['kind'] === 'refentry'
+            ? $this->refpurpose($id)
+            : $card['purpose'] ?? null;
         $data['attributes'] = $card['attributes'] ?? null;
         $data['signature'] = $card['signature'] ?? null;
         $data['declaration'] = $card['declaration'] ?? null;
@@ -93,12 +92,8 @@ class Package_PHP_Cards {
             $this->synopsisHtml .= $data;
         }
 
-        if ($this->purposeHtml !== null) {
-            if ($this->skipPurposeData) {
-                $this->skipPurposeData = false;
-            } elseif ($this->excludedDepth === 0) {
-                $this->purposeHtml .= $data;
-            }
+        if ($this->purposeHtml !== null && $this->excludedDepth === 0) {
+            $this->purposeHtml .= $data;
         }
     }
 
@@ -142,20 +137,9 @@ class Package_PHP_Cards {
             if ($this->purposeDepth === 0) {
                 $this->finishPurpose();
             }
-        } elseif ($open && $this->canStartPurpose('paragraph')) {
+        } elseif ($open && $this->canStartPurpose()) {
             $this->purposeHtml = '';
             $this->purposeDepth = 1;
-        }
-    }
-
-    /** Called for each <refpurpose>: a refentry's purpose is its refpurpose */
-    public function refpurpose(bool $open): void {
-        if ($open && $this->canStartPurpose('refpurpose')) {
-            $this->purposeHtml = '';
-            // Leave out the refname that comes before the purpose
-            $this->skipPurposeData = true;
-        } elseif (!$open && $this->purposeHtml !== null) {
-            $this->finishPurpose();
         }
     }
 
@@ -267,6 +251,12 @@ class Package_PHP_Cards {
         );
     }
 
+    /** A refentry's refpurpose, which the index stores as its long description */
+    private function refpurpose(string $id): ?string {
+        $ldesc = $this->format->getLongDescription($id, $isLDesc);
+        return $isLDesc ? $this->text($ldesc) : null;
+    }
+
     /** Plain text from HTML, with entities resolved and whitespace collapsed */
     private function text(string $html): string {
         $text = strip_tags(preg_replace('/<br\b[^>]*>/i', ' ', $html));
@@ -287,16 +277,14 @@ class Package_PHP_Cards {
     }
 
     /**
-     * Whether to start capturing the current card's purpose from this element
-     *
-     * @param 'refpurpose'|'paragraph' $element Refentries take their purpose
-     *     from their refpurpose, and other pages from a paragraph
+     * Whether to start capturing the current card's purpose from a paragraph;
+     * refentries take theirs from the index instead (see refpurpose())
      */
-    private function canStartPurpose(string $element): bool {
+    private function canStartPurpose(): bool {
         $card = end($this->cards);
 
         return $card !== false
-            && ($card['kind'] === 'refentry') === ($element === 'refpurpose')
+            && $card['kind'] !== 'refentry'
             && !isset($card['purpose'])
             && $this->purposeHtml === null
             && $this->excludedDepth === 0;
