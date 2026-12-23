@@ -200,13 +200,10 @@ class Package_PHP_Cards {
     public function synopsisPieces(string $html, bool $declaration): array {
         $dom = $this->parseHtml($html);
 
-        $root = $dom->documentElement;
-        if ($declaration) {
-            // The declaration line, not the comment lines (like "Methods") that come after it
-            $root = (new \DOMXPath($dom))->query(
-                '//div[contains(concat(" ", @class, " "), " classsynopsisinfo ") and not(contains(@class, "classsynopsisinfo_comment"))]'
-            )->item(0);
-        }
+        // For a declaration, the declaration line, not the comment lines (like "Methods") that come after it
+        $root = $declaration
+            ? $dom->querySelector('div.classsynopsisinfo:not(.classsynopsisinfo_comment)')
+            : $dom->body;
         if ($root === null) {
             return [[], []];
         }
@@ -222,23 +219,10 @@ class Package_PHP_Cards {
         ];
     }
 
-    /**
-     * Parse a fragment of HTML this format rendered (like a synopsis) into a
-     * DOMDocument whose root element is a <div> wrapped around it
-     */
-    private function parseHtml(string $html): \DOMDocument {
-        $dom = new \DOMDocument();
-
+    /** Parse a fragment of HTML this format rendered (like a synopsis); it ends up in the document's <body> */
+    private function parseHtml(string $html): \Dom\HTMLDocument {
         // Don't warn about HTML the parser doesn't know
-        $useInternalErrors = libxml_use_internal_errors(true);
-
-        // The <div> gives the fragment a single root, since NOIMPLIED stops libxml adding <html><body>,
-        // and the encoding stops it reading the text as ISO-8859-1
-        $dom->loadHTML('<?xml encoding="UTF-8"><div>' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-        libxml_clear_errors();
-        libxml_use_internal_errors($useInternalErrors);
-
-        return $dom;
+        return \Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR);
     }
 
     /**
@@ -452,7 +436,7 @@ class Package_PHP_Cards {
      * to $attributes.
      */
     private function collectPieces(
-        \DOMNode $node,
+        \Dom\Node $node,
         ?string $class,
         bool $inParam,
         bool $declaration,
@@ -461,19 +445,19 @@ class Package_PHP_Cards {
         array &$attributes
     ): void {
         foreach ($node->childNodes as $child) {
-            if ($child instanceof \DOMText) {
+            if ($child instanceof \Dom\Text) {
                 $pieces[] = [$child->data, $class];
                 continue;
             }
-            if (!$child instanceof \DOMElement) {
+            if (!$child instanceof \Dom\Element) {
                 continue;
             }
-            if ($child->tagName === 'br') {
+            if ($child->localName === 'br') {
                 $pieces[] = [' ', $class];
                 continue;
             }
 
-            $classes = explode(' ', $child->getAttribute('class'));
+            $classes = iterator_to_array($child->classList);
             // Attributes on parameters stay, but those on the function or class itself are kept apart
             if (in_array('attribute', $classes, true) && ($declaration || !$inParam)) {
                 $attribute = [];
