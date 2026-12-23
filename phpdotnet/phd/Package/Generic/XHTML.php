@@ -301,6 +301,7 @@ abstract class Package_Generic_XHTML extends Format_Abstract_XHTML {
         'step'                  => 'format_step',
         'superscript'           => 'sup',
         'subscript'             => 'sub',
+        'subtitle'              => 'p',
         'systemitem'            => 'format_systemitem',
         'symbol'                => 'span',
         'synopsis'              => 'pre',
