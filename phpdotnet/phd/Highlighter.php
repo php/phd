@@ -63,15 +63,7 @@ class Highlighter
 
         if ($role == 'php') {
             try {
-                $highlight = highlight_string($text, true);
-                if (PHP_VERSION_ID >= 80300) {
-                    return $highlight;
-                } else {
-                    return strtr($highlight, [
-                        '&nbsp;' => ' ',
-                        "\n" => '',
-                    ]);
-                }
+                return highlight_string($text, true);
             } catch (\ParseException $e) {
                 trigger_error(vsprintf("Parse error while highlighting PHP code: %s\nText: %s", [(string) $e, $text]), E_USER_WARNING);
 

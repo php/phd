@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<reference xml:id="ref.cards" xmlns="http://docbook.org/ns/docbook">
+ <title>Card Functions</title>
+
+ <refentry xml:id="function.card-simple">
+  <refnamediv>
+   <refname>card_simple</refname>
+   <refpurpose>Find the <literal>needle</literal> in a &quot;haystack&quot;</refpurpose>
+  </refnamediv>
+  <refsect1 role="description">
+   <methodsynopsis>
+    <type class="union"><type>int</type><type>false</type></type><methodname>card_simple</methodname>
+    <methodparam><type>string</type><parameter>haystack</parameter></methodparam>
+    <methodparam choice="opt"><type>int</type><parameter>offset</parameter><initializer>0</initializer></methodparam>
+   </methodsynopsis>
+  </refsect1>
+ </refentry>
+
+ <refentry xml:id="function.card-long">
+  <refnamediv>
+   <refname>card_long</refname>
+   <refpurpose>A long signature with every kind of parameter</refpurpose>
+  </refnamediv>
+  <refsect1 role="description">
+   <methodsynopsis>
+    <modifier role="attribute">#[\NoDiscard]</modifier>
+    <modifier role="attribute">#[\Deprecated(since: '8.5', message: "use card_simple() instead")]</modifier>
+    <type class="union"><type class="intersection"><type>Countable</type><type>Traversable</type></type><type>null</type></type><methodname>card_long</methodname>
+    <methodparam><type>array</type><parameter role="reference">array</parameter></methodparam>
+    <methodparam choice="opt"><modifier role="attribute">#[\SensitiveParameter]</modifier><type class="union"><type>string</type><type>null</type></type><parameter>password</parameter><initializer>null</initializer></methodparam>
+    <methodparam choice="opt"><type>int</type><parameter>flags</parameter></methodparam>
+    <methodparam rep="repeat"><type>mixed</type><parameter>values</parameter></methodparam>
+   </methodsynopsis>
+  </refsect1>
+ </refentry>
+
+ <refentry xml:id="cardclass.method">
+  <refnamediv>
+   <refname>CardClass::method</refname>
+   <refpurpose>A method without parameters</refpurpose>
+  </refnamediv>
+  <refsect1 role="description">
+   <methodsynopsis>
+    <modifier>public</modifier> <modifier>static</modifier> <type>void</type><methodname>CardClass::method</methodname>
+    <void/>
+   </methodsynopsis>
+   <methodsynopsis>
+    <type>void</type><methodname>card_ignored_second_synopsis</methodname>
+    <void/>
+   </methodsynopsis>
+  </refsect1>
+ </refentry>
+
+ <refentry xml:id="context.card">
+  <refnamediv>
+   <refname>Card context options</refname>
+   <refpurpose>Card context option listing</refpurpose>
+  </refnamediv>
+  <refsect1 role="description">
+   <para>
+    The callback is described with a placeholder name.
+   </para>
+   <methodsynopsis>
+    <type>void</type><methodname><replaceable>handler</replaceable></methodname>
+    <methodparam><type>array</type><parameter>errors</parameter></methodparam>
+   </methodsynopsis>
+  </refsect1>
+ </refentry>
+</reference>

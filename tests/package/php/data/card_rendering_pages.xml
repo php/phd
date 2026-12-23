@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<book xml:id="book.cards" xmlns="http://docbook.org/ns/docbook">
+ <title>Cards</title>
+ <titleabbrev>Cards</titleabbrev>
+
+ <preface xml:id="intro.cards">
+  <title>Introduction</title>
+  <note>
+   <para>A note is never the purpose.</para>
+  </note>
+  <para/>
+  <para>
+   </para>
+  <para>
+   Cards  are &lt;small&gt;   previews of
+   <link linkend="cards.examples">pages</link>.
+  </para>
+ </preface>
+
+ <chapter xml:id="cards.examples">
+  <title>Examples</title>
+  <example>
+   <title>An example</title>
+   <para>An example is never the purpose.</para>
+  </example>
+  <warning>
+   <simpara>Neither is a warning.</simpara>
+  </warning>
+  <simpara>The first paragraph outside of them is.</simpara>
+  <para>But not the second one.</para>
+ </chapter>
+
+ <chapter xml:id="cards.code">
+  <title>Code</title>
+  <para>
+   A paragraph can hold code, which isn't part of the purpose.
+   <informalexample>
+    <programlisting role="php">
+<![CDATA[
+<?php
+echo "code";
+]]>
+    </programlisting>
+    <para>The above example will output:</para>
+    <screen>
+<![CDATA[
+code
+]]>
+    </screen>
+   </informalexample>
+  </para>
+ </chapter>
+
+ <chapter xml:id="cards.table">
+  <title>Table</title>
+  <para>
+   A paragraph can hold a table, which isn't either.
+   <table>
+    <title>Cells</title>
+    <tgroup cols="1">
+     <tbody>
+      <row>
+       <entry>A cell</entry>
+      </row>
+     </tbody>
+    </tgroup>
+   </table>
+  </para>
+ </chapter>
+
+ <phpdoc:classref xml:id="class.cardclass" xmlns:phpdoc="http://php.net/ns/phpdoc">
+  <title>The CardClass class</title>
+  <titleabbrev>CardClass</titleabbrev>
+
+  <partintro>
+   <section xml:id="cardclass.intro">
+    <title>Introduction</title>
+    <para>
+     A class for cards.
+    </para>
+   </section>
+
+   <section xml:id="cardclass.synopsis">
+    <title>Class synopsis</title>
+    <classsynopsis class="class">
+     <ooclass>
+      <modifier role="attribute">#[\Attribute]</modifier>
+      <modifier>final</modifier>
+      <classname>CardClass</classname>
+     </ooclass>
+
+     <ooclass>
+      <modifier>extends</modifier>
+      <classname>ParentClass</classname>
+     </ooclass>
+
+     <oointerface>
+      <modifier>implements</modifier>
+      <interfacename>Countable</interfacename>
+     </oointerface>
+
+     <oointerface>
+      <interfacename>Stringable</interfacename>
+     </oointerface>
+
+     <classsynopsisinfo role="comment">Methods</classsynopsisinfo>
+     <methodsynopsis>
+      <modifier>public</modifier> <type>int</type><methodname>CardClass::count</methodname>
+      <void/>
+     </methodsynopsis>
+    </classsynopsis>
+   </section>
+  </partintro>
+
+  <refentry xml:id="cardclass.count">
+   <refnamediv>
+    <refname>CardClass::count</refname>
+    <refpurpose>Counts the cards</refpurpose>
+   </refnamediv>
+  </refentry>
+ </phpdoc:classref>
+
+ <phpdoc:classref xml:id="class.cardinterface" xmlns:phpdoc="http://php.net/ns/phpdoc">
+  <title>The CardInterface interface</title>
+  <titleabbrev>CardInterface</titleabbrev>
+
+  <partintro>
+   <section xml:id="cardinterface.synopsis">
+    <classsynopsis class="interface">
+     <oointerface>
+      <interfacename>CardInterface</interfacename>
+     </oointerface>
+
+     <oointerface>
+      <modifier>extends</modifier>
+      <interfacename>Traversable</interfacename>
+     </oointerface>
+    </classsynopsis>
+   </section>
+  </partintro>
+ </phpdoc:classref>
+
+ <reference xml:id="enum.cardsuit" role="enum">
+  <title>The CardSuit enum</title>
+  <partintro>
+   <section xml:id="enum.cardsuit.synopsis">
+    <enumsynopsis>
+     <enumname>CardSuit</enumname>
+     <enumitem>
+      <enumidentifier>Hearts</enumidentifier>
+     </enumitem>
+    </enumsynopsis>
+   </section>
+  </partintro>
+ </reference>
+</book>
