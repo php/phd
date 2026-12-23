@@ -11,9 +11,6 @@ class TestRender extends Render {
 
     public function run() {
         if ($this->index && $this->config->requiresIndexing()) {
-            if (!file_exists($this->config->outputDir)) {
-                mkdir($this->config->outputDir, 0755);
-            }
             $this->attach($this->index);
             $this->reader->open($this->config->xmlFile);
             $this->execute($this->reader);
