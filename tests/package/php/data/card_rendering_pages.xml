@@ -30,6 +30,44 @@
   <para>But not the second one.</para>
  </chapter>
 
+ <chapter xml:id="cards.code">
+  <title>Code</title>
+  <para>
+   A paragraph can hold code, which isn't part of the purpose.
+   <informalexample>
+    <programlisting role="php">
+<![CDATA[
+<?php
+echo "code";
+]]>
+    </programlisting>
+    <para>The above example will output:</para>
+    <screen>
+<![CDATA[
+code
+]]>
+    </screen>
+   </informalexample>
+  </para>
+ </chapter>
+
+ <chapter xml:id="cards.table">
+  <title>Table</title>
+  <para>
+   A paragraph can hold a table, which isn't either.
+   <table>
+    <title>Cells</title>
+    <tgroup cols="1">
+     <tbody>
+      <row>
+       <entry>A cell</entry>
+      </row>
+     </tbody>
+    </tgroup>
+   </table>
+  </para>
+ </chapter>
+
  <phpdoc:classref xml:id="class.cardclass" xmlns:phpdoc="http://php.net/ns/phpdoc">
   <title>The CardClass class</title>
   <titleabbrev>CardClass</titleabbrev>

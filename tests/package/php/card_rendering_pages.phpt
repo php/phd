@@ -36,6 +36,10 @@ $render->execute($reader);
 --EXPECT--
 Card: cards.examples
 {"version":1,"id":"cards.examples","title":"Examples","section":"Cards","purpose":"The first paragraph outside of them is."}
+Card: cards.code
+{"version":1,"id":"cards.code","title":"Code","section":"Cards","purpose":"A paragraph can hold code, which isn't part of the purpose."}
+Card: cards.table
+{"version":1,"id":"cards.table","title":"Table","section":"Cards","purpose":"A paragraph can hold a table, which isn't either."}
 Card: cardclass.count
 {"version":1,"id":"cardclass.count","title":"CardClass::count","section":"The CardClass class","purpose":"Counts the cards"}
 Card: class.cardclass
@@ -45,4 +49,4 @@ Card: class.cardinterface
 Card: enum.cardsuit
 {"version":1,"id":"enum.cardsuit","title":"The CardSuit enum","section":"Cards","declaration":[["enum","modifier"],[" ",null],["CardSuit","methodname"]]}
 Card: book.cards
-{"version":1,"id":"book.cards","title":"Cards","purpose":"Cards are <small> previews of pages.","children":["Examples","CardClass","CardInterface","The CardSuit enum"]}
+{"version":1,"id":"book.cards","title":"Cards","purpose":"Cards are <small> previews of pages.","children":["Examples","Code","Table","CardClass","CardInterface","The CardSuit enum"]}

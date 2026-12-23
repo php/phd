@@ -280,12 +280,21 @@ contributors($setup);
         return $this->cards ??= new Package_PHP_Cards($this);
     }
 
-    /** Write a card to cards/<id>.json (TestPHPWeb prints it instead) */
+    /**
+     * Write a card to cards/<id>.json (TestPHPWeb prints it instead). A card
+     * that can't be written is skipped with a warning, since the page is fine without it.
+     */
     protected function writeCard(string $id, array $card): void {
-        file_put_contents(
-            $this->getOutputDir() . 'cards/' . $id . '.json',
-            json_encode($card, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
-        );
+        try {
+            $json = json_encode($card, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            trigger_error(vsprintf("Can't encode the card for %s (%s), skipping", [$id, $e->getMessage()]), E_USER_WARNING);
+            return;
+        }
+
+        if (file_put_contents($this->getOutputDir() . 'cards/' . $id . '.json', $json) === false) {
+            trigger_error(vsprintf("Can't write the card for %s, skipping", [$id]), E_USER_WARNING);
+        }
     }
 
     public function transformFromMap($open, $tag, $name, $attrs, $props) {

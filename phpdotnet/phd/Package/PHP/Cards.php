@@ -304,7 +304,11 @@ class Package_PHP_Cards {
 
     /** Stop capturing the purpose, and set it on the current card unless it's empty */
     private function finishPurpose(): void {
-        $purpose = $this->text($this->purposeHtml);
+        // A <para> works more like a <div>, and can hold code examples, tables, lists and the like
+        // after its text; only the text before the first of those describes the page
+        $html = preg_replace('/^\s*<p\b[^>]*>/', '', $this->purposeHtml);
+        $html = preg_replace('/<(?:p|div|pre|table|ul|ol|dl|blockquote)\b.*/s', '', $html);
+        $purpose = $this->text($html);
         $this->purposeHtml = null;
         $this->purposeDepth = 0;
 
