@@ -342,6 +342,23 @@ abstract class Package_PHP_XHTML extends Package_Generic_XHTML {
             return array();
         }
 
+        if (str_ends_with($filename, '.dtd')) {
+            // doc-base serializes plain-text acronym expansions as literal declarations.
+            $pattern = <<<'REGEX'
+~<!--.*?-->(*SKIP)(*F)|<!ENTITY\s+acronym\.expansion\.(\S+)\s+(["'])(.*?)\2\s*>~s
+REGEX;
+            preg_match_all($pattern, file_get_contents($filename), $matches, PREG_SET_ORDER);
+            $acronyms = [];
+            foreach ($matches as [, $name, , $text]) {
+                // In a DTD the first declaration wins.
+                $text = html_entity_decode($text, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+                $acronyms[$name] ??= trim(preg_replace('/\s+/', ' ', $text));
+            }
+            ksort($acronyms);
+            $info = $acronyms;
+            return $acronyms;
+        }
+
         $useInternalErrors = libxml_use_internal_errors(true);
         $entities = simplexml_load_file($filename);
         libxml_clear_errors();
@@ -803,7 +820,7 @@ abstract class Package_PHP_XHTML extends Package_Generic_XHTML {
     public function format_acronym_text($value, $tag) {
         $resolved = $this->acronymInfo($value);
         if ($resolved) {
-            return '<abbr title="' .$resolved. '">' .$value. '</abbr>';
+            return '<abbr title="' . htmlspecialchars($resolved, ENT_QUOTES, "UTF-8") . '">' .$value. '</abbr>';
         }
         return '<abbr>'.$value.'</abbr>';
     }
